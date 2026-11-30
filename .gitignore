@@ -1,3 +1,8 @@
 .venv
 yolo26n_ncnn_model
 yolo26n.pt
+yolo26n-pose.pt
+yolo26n-pose_ncnn_model
+bus_pose.jpg
+__pycache__
+bus.jpg
