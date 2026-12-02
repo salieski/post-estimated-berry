@@ -1,16 +1,17 @@
-from ultralytics import YOLO
+"""One-time setup and self-test: exports the NCNN model and checks it on a sample image."""
+import time
 
-from pose_model import MODEL_NAME, NCNN_DIR, load_model
+from pose_model import IMGSZ, load_model
 
-# export to NCNN once; later runs reuse the folder instead of exporting again
-if not NCNN_DIR.exists():
-    YOLO(f"{MODEL_NAME}.pt").export(format="ncnn")
+model = load_model()
 
-ncnn_model = load_model()
+source = "https://ultralytics.com/images/bus.jpg"
+model(source, imgsz=IMGSZ, verbose=False)  # warm-up: the first run is always slow
 
-# run inference on a sample image to check the export works
-results = ncnn_model("https://ultralytics.com/images/bus.jpg")
+start = time.perf_counter()
+results = model(source, imgsz=IMGSZ, verbose=False)
+elapsed = time.perf_counter() - start
 
 for result in results:
-    print(f"found {len(result.boxes)} people")
+    print(f"found {len(result.boxes)} people in {elapsed * 1000:.0f} ms (about {1 / elapsed:.1f} FPS)")
     result.save(filename="bus_pose.jpg")
